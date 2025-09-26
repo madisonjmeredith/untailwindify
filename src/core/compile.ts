@@ -22,6 +22,16 @@ async function loadStylesheet(id: string) {
 export type DesignSystem = Awaited<ReturnType<typeof __unstable__loadDesignSystem>>;
 export type Compiler = Awaited<ReturnType<typeof compile>>;
 
+/**
+ * Tailwind does not export its AST types, so they are recovered from the one
+ * method that returns them. Node kinds are `rule`, `at-rule`, `declaration`,
+ * `comment`, `context`, and `at-root`.
+ */
+export type AstNode = ReturnType<DesignSystem['candidatesToAst']>[number][number];
+export type StyleRule = Extract<AstNode, { kind: 'rule' }>;
+export type AtRule = Extract<AstNode, { kind: 'at-rule' }>;
+export type Declaration = Extract<AstNode, { kind: 'declaration' }>;
+
 let designSystemPromise: Promise<DesignSystem> | undefined;
 let compilerPromise: Promise<Compiler> | undefined;
 
