@@ -132,13 +132,34 @@ function containsCandidate(nodes: AstNode[], candidate: string): boolean {
  * only the first class is ours and `.group` belongs to another element.
  */
 export function templateSelector(selector: string, candidate: string): string | null {
-  for (const token of classTokens(selector)) {
-    if (unescapeIdentifier(token.text) !== candidate) continue;
+  return replaceClass(selector, candidate, SELF);
+}
 
-    return selector.slice(0, token.start) + SELF + selector.slice(token.end);
+/**
+ * Replace every `.className` in a selector with `replacement`, or return null
+ * when the class does not appear. The whole token including its dot is
+ * replaced, so callers supply a leading dot when they want one.
+ */
+export function replaceClass(
+  selector: string,
+  className: string,
+  replacement: string,
+): string | null {
+  const matches = [...classTokens(selector)].filter(
+    (token) => unescapeIdentifier(token.text) === className,
+  );
+
+  if (matches.length === 0) return null;
+
+  let result = '';
+  let cursor = 0;
+
+  for (const token of matches) {
+    result += selector.slice(cursor, token.start) + replacement;
+    cursor = token.end;
   }
 
-  return null;
+  return result + selector.slice(cursor);
 }
 
 /** Characters that cannot appear in an unescaped class name. */
