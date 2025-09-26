@@ -1,0 +1,11 @@
+<!-- Exercises the variant machinery: pseudo-classes, media queries, container
+     queries, pseudo-elements, arbitrary variants, and structural markers. -->
+<div class="group relative w-[137px] space-y-4 dark:bg-black @container">
+  <a class="text-sm underline sm:hover:focus:no-underline md:text-base" href="#">Link</a>
+  <span class="opacity-0 group-hover:opacity-100">Revealed on hover</span>
+  <p class="before:content-['·'] after:content-['·'] [&>svg]:size-4">Decorated</p>
+  <div class="@md:flex hidden">Container query</div>
+  <input class="peer sr-only" type="checkbox" />
+  <label class="hidden peer-checked:block">Checked</label>
+  <em class="w-1/2 !p-4">Fractional and important</em>
+</div>
