@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { loadDesignSystem, type DesignSystem } from './compile.ts';
-import { indexCandidates, templateSelector } from './attribute.ts';
-import { unescapeIdentifier } from './css.ts';
+import { indexCandidates, templateSelector, type FlatRule } from './attribute.ts';
+import { atRuleText, unescapeIdentifier } from './css.ts';
 
 let ds: DesignSystem;
 
@@ -14,6 +14,11 @@ function only(candidate: string) {
   const style = indexCandidates(ds, [candidate]).styles.get(candidate);
   expect(style, `expected ${candidate} to be recognized`).toBeDefined();
   return style!;
+}
+
+/** The enclosing at-rules of a flattened rule, as readable preludes. */
+function chainOf(rule: FlatRule) {
+  return rule.atChain.map(atRuleText);
 }
 
 function declarationsOf(candidate: string) {
@@ -99,14 +104,14 @@ describe('indexCandidates', () => {
   it('records nested at-rules outermost first', () => {
     const [rule] = only('sm:hover:underline').rules;
 
-    expect(rule!.atChain).toEqual(['@media (width >= 40rem)', '@media (hover: hover)']);
+    expect(chainOf(rule!)).toEqual(['@media (width >= 40rem)', '@media (hover: hover)']);
     expect(rule!.selector).toBe('&:hover');
   });
 
   it('records the dark variant as a media query', () => {
     const [rule] = only('dark:bg-black').rules;
 
-    expect(rule!.atChain).toEqual(['@media (prefers-color-scheme: dark)']);
+    expect(chainOf(rule!)).toEqual(['@media (prefers-color-scheme: dark)']);
     expect(rule!.selector).toBe('&');
   });
 
@@ -117,13 +122,13 @@ describe('indexCandidates', () => {
 
     const [rule] = only('2xl:flex').rules;
     expect(rule!.selector).toBe('&');
-    expect(rule!.atChain).toEqual(['@media (width >= 96rem)']);
+    expect(chainOf(rule!)).toEqual(['@media (width >= 96rem)']);
   });
 
   it('records container queries', () => {
     const [rule] = only('@md:flex').rules;
 
-    expect(rule!.atChain).toEqual(['@container (width >= 28rem)']);
+    expect(chainOf(rule!)).toEqual(['@container (width >= 28rem)']);
   });
 
   it('keeps a sibling element’s marker class in the selector', () => {

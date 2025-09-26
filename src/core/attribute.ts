@@ -4,10 +4,13 @@ import { stringifyNodes, unescapeIdentifier } from './css.ts';
 /** Placeholder standing in for the generated class, substituted when emitting. */
 export const SELF = '&';
 
+/** An enclosing conditional group, kept structured rather than pre-rendered. */
+export type AtRuleRef = { name: string; params: string };
+
 /** One rule a utility contributes, flattened out of its nesting. */
 export type FlatRule = {
-  /** Enclosing at-rules, outermost first, e.g. `@media (width >= 40rem)`. */
-  atChain: string[];
+  /** Enclosing at-rules, outermost first, e.g. `@media` / `(width >= 40rem)`. */
+  atChain: AtRuleRef[];
   /** The selector with the utility's own class replaced by {@link SELF}. */
   selector: string;
   declarations: Declaration[];
@@ -24,6 +27,8 @@ export type CandidateIndex = {
   styles: Map<string, CandidateStyle>;
   /** Candidates the engine did not recognize, in first-seen order. */
   unknown: string[];
+  /** Every distinct candidate seen, so callers need not dedupe again. */
+  unique: string[];
 };
 
 /**
@@ -55,7 +60,7 @@ export function indexCandidates(ds: DesignSystem, candidates: string[]): Candida
     styles.set(candidate, flattenCandidate(candidate, ast));
   });
 
-  return { styles, unknown };
+  return { styles, unknown, unique };
 }
 
 /** Flatten one candidate's AST into rules plus nodes to hoist. */
@@ -71,7 +76,7 @@ export function flattenCandidate(candidate: string, ast: AstNode[]): CandidateSt
 function walk(
   nodes: AstNode[],
   candidate: string,
-  atChain: string[],
+  atChain: AtRuleRef[],
   rules: FlatRule[],
   hoisted: AstNode[],
 ): void {
@@ -97,12 +102,11 @@ function walk(
     }
 
     if (node.kind === 'at-rule') {
-      const params = node.params ? ` ${node.params}` : '';
-
       // `@property` and `@keyframes` stand on their own; conditional groups
       // wrap rules that may still be ours, so descend and extend the chain.
       if (containsCandidate(node.nodes, candidate)) {
-        walk(node.nodes, candidate, [...atChain, `${node.name}${params}`], rules, hoisted);
+        const group = { name: node.name, params: node.params };
+        walk(node.nodes, candidate, [...atChain, group], rules, hoisted);
       } else {
         hoisted.push(node);
       }

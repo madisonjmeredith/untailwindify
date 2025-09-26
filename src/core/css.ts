@@ -1,6 +1,12 @@
 import type { AstNode, Declaration } from './compile.ts';
 
-const INDENT = '  ';
+export const INDENT = '  ';
+
+export type StringifyOptions = {
+  depth?: number;
+  /** Separate sibling blocks with a blank line, as a stylesheet usually reads. */
+  spaced?: boolean;
+};
 
 /** Render one declaration, without the trailing semicolon. */
 export function stringifyDeclaration(declaration: Declaration): string {
@@ -11,17 +17,21 @@ export function stringifyDeclaration(declaration: Declaration): string {
 /**
  * Render Tailwind AST nodes as CSS text.
  *
- * Used both for the stylesheet we hand back and, in the candidate index, to give
- * hoisted nodes such as `@property` a stable identity for deduplication.
+ * Everything the tool emits goes through here -- the merged rules, the hoisted
+ * `@property` blocks, the keyframes -- so indentation and spacing have a single
+ * owner and cannot drift between one kind of output and another.
  */
-export function stringifyNodes(nodes: AstNode[], depth = 0): string {
-  return nodes
-    .map((node) => stringifyNode(node, depth))
-    .filter(Boolean)
-    .join('\n');
+export function stringifyNodes(nodes: AstNode[], options: StringifyOptions = {}): string {
+  const { depth = 0, spaced = false } = options;
+
+  const rendered = nodes.map((node) => stringifyNode(node, depth, spaced)).filter(Boolean);
+  // Blank lines separate blocks, but a run of declarations stays tight.
+  const separator = spaced && nodes.every((node) => node.kind !== 'declaration') ? '\n\n' : '\n';
+
+  return rendered.join(separator);
 }
 
-function stringifyNode(node: AstNode, depth: number): string {
+function stringifyNode(node: AstNode, depth: number, spaced: boolean): string {
   const pad = INDENT.repeat(depth);
 
   switch (node.kind) {
@@ -29,24 +39,35 @@ function stringifyNode(node: AstNode, depth: number): string {
       return `${pad}${stringifyDeclaration(node)};`;
 
     case 'rule':
-      return block(pad, node.selector, node.nodes, depth);
+      return block(pad, node.selector, node.nodes, depth, spaced);
 
     case 'at-rule':
-      return block(pad, `${node.name}${node.params ? ` ${node.params}` : ''}`, node.nodes, depth);
+      return block(pad, atRuleText(node), node.nodes, depth, spaced);
 
     case 'comment':
       return `${pad}/*${node.value}*/`;
 
     // `context` and `at-root` are engine bookkeeping and carry no CSS of their own.
     default:
-      return 'nodes' in node && node.nodes ? stringifyNodes(node.nodes, depth) : '';
+      return 'nodes' in node && node.nodes ? stringifyNodes(node.nodes, { depth, spaced }) : '';
   }
 }
 
-function block(pad: string, prelude: string, nodes: AstNode[], depth: number): string {
-  if (nodes.length === 0) return `${pad}${prelude} {}`;
+/** The text form of an at-rule's prelude, e.g. `@media (width >= 48rem)`. */
+export function atRuleText(rule: { name: string; params: string }): string {
+  return `${rule.name}${rule.params ? ` ${rule.params}` : ''}`;
+}
 
-  return `${pad}${prelude} {\n${stringifyNodes(nodes, depth + 1)}\n${pad}}`;
+function block(
+  pad: string,
+  prelude: string,
+  nodes: AstNode[],
+  depth: number,
+  spaced: boolean,
+): string {
+  if (nodes.length === 0) return '';
+
+  return `${pad}${prelude} {\n${stringifyNodes(nodes, { depth: depth + 1, spaced })}\n${pad}}`;
 }
 
 /**
