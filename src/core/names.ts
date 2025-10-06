@@ -7,13 +7,16 @@
  * committed; and reordering elements in the input does not reshuffle every name,
  * so a small edit produces a small diff.
  */
+/** Kept short and letter-initial so the result is valid CSS and easy to type. */
+export const DEFAULT_PREFIX = 'c-';
+
 export class Namer {
   readonly #prefix: string;
   readonly #length: number;
   readonly #assigned = new Map<string, string>();
   readonly #taken = new Set<string>();
 
-  constructor(prefix = 'c-', length = 6) {
+  constructor(prefix = DEFAULT_PREFIX, length = 6) {
     this.#prefix = prefix;
     this.#length = length;
   }

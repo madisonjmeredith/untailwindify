@@ -1,0 +1,482 @@
+@import '@fontsource-variable/archivo/wght.css';
+@import '@fontsource-variable/jetbrains-mono/wght.css';
+
+/*
+ * A ledger: every utility that goes in is accounted for on the way out.
+ * Tailwind's own cyan marks the classes about to be removed, and the output
+ * renders in plain ink -- so converting drains the color out of the markup.
+ *
+ * Text colors are held at 4.5:1 against both paper tones, which is why the
+ * quietest ink here is still fairly dark: everything it is used for -- tab
+ * labels, the empty state, the ledger's own words -- is text someone has to read.
+ */
+:root {
+  --paper: #edf0f4;
+  --paper-raised: #f8fafc;
+  --paper-sunken: #e3e8ef;
+  --ink: #16233a;
+  --ink-soft: #5a6b85;
+  --ink-muted: #6a7383;
+  --rule: #c9d2de;
+  --rule-strong: #8b9199;
+  --utility: #0a778d;
+  --carried: #8a5d16;
+
+  --display: 'Archivo Variable', ui-sans-serif, system-ui, sans-serif;
+  --mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+
+  --gutter: 1.25rem;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  background-color: var(--paper);
+  color: var(--ink);
+  font-family: var(--mono);
+  margin: 0;
+}
+
+/* Layout ------------------------------------------------------------------ */
+
+/*
+ * Fills the viewport so the ledger stays in view under the panes. dvh rather
+ * than vh so a mobile URL bar does not crop it; the short-viewport rule at the
+ * end of the file releases the fixed height when there is no longer room.
+ */
+.app {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  height: 100dvh;
+}
+
+.app__panes {
+  background-color: var(--rule);
+  display: grid;
+  gap: 1px;
+  grid-template-columns: 1fr 1fr;
+  min-height: 0;
+}
+
+/* Masthead ---------------------------------------------------------------- */
+
+.masthead {
+  align-items: baseline;
+  background-color: var(--paper-raised);
+  border-bottom: 1px solid var(--rule);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gutter);
+  padding: 0.75rem var(--gutter);
+}
+
+.masthead__title,
+.ledger__figure b {
+  font-family: var(--display);
+  font-size: 0.9375rem;
+  font-stretch: 112%;
+  font-weight: 700;
+}
+
+.masthead__title {
+  letter-spacing: 0.14em;
+  margin: 0;
+  text-transform: uppercase;
+}
+
+.masthead__note {
+  color: var(--ink-soft);
+  font-size: 0.75rem;
+  margin-right: auto;
+}
+
+/* Controls ---------------------------------------------------------------- */
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.875rem;
+}
+
+.control {
+  align-items: center;
+  color: var(--ink-soft);
+  display: flex;
+  font-size: 0.6875rem;
+  gap: 0.375rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  user-select: none;
+}
+
+.control__input {
+  accent-color: var(--utility);
+  margin: 0;
+}
+
+.control__text {
+  background-color: var(--paper);
+  border: 1px solid var(--rule-strong);
+  border-radius: 2px;
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 0.6875rem;
+  padding: 0.1875rem 0.375rem;
+  width: 4.5rem;
+}
+
+.control__text[aria-invalid='true'] {
+  border-color: var(--carried);
+}
+
+/* Panes ------------------------------------------------------------------- */
+
+.pane {
+  background-color: var(--paper-raised);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-height: 0;
+  min-width: 0;
+}
+
+.pane__head {
+  align-items: center;
+  border-bottom: 1px solid var(--rule);
+  display: flex;
+  gap: 0.25rem;
+  min-height: 2.25rem;
+  padding: 0 0.75rem;
+}
+
+.pane__label,
+.ledger__heading {
+  color: var(--ink-muted);
+  font-size: 0.625rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.pane__body {
+  min-height: 0;
+  overflow: auto;
+  position: relative;
+}
+
+/* Tabs -------------------------------------------------------------------- */
+
+.tabs {
+  display: flex;
+  gap: 0.25rem;
+  margin-right: auto;
+}
+
+.tab {
+  background-color: transparent;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  color: var(--ink-muted);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 0.625rem;
+  letter-spacing: 0.16em;
+  padding: 0.5rem 0.5rem 0.375rem;
+  text-transform: uppercase;
+}
+
+.tab:hover {
+  color: var(--ink);
+}
+
+.tab[aria-selected='true'] {
+  border-bottom-color: var(--utility);
+  color: var(--ink);
+}
+
+/* Code -------------------------------------------------------------------- */
+
+.code,
+.editor__input,
+.editor__mirror {
+  font-family: var(--mono);
+  font-size: 0.8125rem;
+  line-height: 1.65;
+  tab-size: 2;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.code {
+  display: block;
+  margin: 0;
+  min-height: 100%;
+  padding: 0.875rem;
+}
+
+.code--empty {
+  color: var(--ink-muted);
+}
+
+.token--utility {
+  color: var(--utility);
+}
+
+.token--generated {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.token--dynamic {
+  border-bottom: 1px dashed var(--carried);
+  color: var(--carried);
+}
+
+.token--selector {
+  font-weight: 700;
+}
+
+.token--property {
+  color: var(--ink-soft);
+}
+
+.token--at {
+  color: var(--utility);
+  font-weight: 700;
+}
+
+.token--comment {
+  color: var(--ink-muted);
+}
+
+/*
+ * A transparent textarea sits exactly on top of a highlighted copy of its own
+ * text, which is what lets the utility classes stay colored while remaining
+ * editable. The two must agree on every metric that affects wrapping, which is
+ * why those properties are set on both together above and below rather than
+ * separately per element.
+ */
+.editor {
+  height: 100%;
+  position: relative;
+}
+
+.editor__mirror,
+.editor__input {
+  border: 0;
+  height: 100%;
+  left: 0;
+  margin: 0;
+  overflow: auto;
+  padding: 0.875rem;
+  top: 0;
+  width: 100%;
+}
+
+.editor__mirror {
+  color: var(--ink);
+  pointer-events: none;
+  position: absolute;
+}
+
+.editor__input {
+  background-color: transparent;
+  caret-color: var(--ink);
+  color: transparent;
+  display: block;
+  position: relative;
+  resize: none;
+}
+
+/*
+ * The textarea paints above the mirror, so an opaque selection would hide the
+ * only visible copy of the text. A translucent highlight lets it show through.
+ */
+.editor__input::selection {
+  background-color: rgb(10 119 141 / 0.25);
+}
+
+/* Actions ----------------------------------------------------------------- */
+
+.action {
+  background-color: var(--paper);
+  border: 1px solid var(--rule-strong);
+  border-radius: 2px;
+  color: var(--ink-soft);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 0.625rem;
+  letter-spacing: 0.1em;
+  padding: 0.25rem 0.5rem;
+  text-transform: uppercase;
+}
+
+.action:hover {
+  border-color: var(--ink-soft);
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--utility);
+  outline-offset: 1px;
+}
+
+.tab:focus-visible,
+.editor__input:focus-visible,
+.code:focus-visible {
+  outline-offset: -2px;
+}
+
+/*
+ * The ledger. Each line accounts for one collapsed utility run, and the tally
+ * states what went in against what came out.
+ */
+.ledger {
+  background-color: var(--paper-raised);
+  border-top: 1px solid var(--rule);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  max-height: 40vh;
+}
+
+.ledger__tally {
+  align-items: baseline;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  padding: 0.625rem var(--gutter);
+}
+
+.ledger__heading {
+  margin: 0;
+}
+
+.ledger__figures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+}
+
+.ledger__figure {
+  color: var(--ink-soft);
+  font-size: 0.75rem;
+}
+
+.ledger__figure b {
+  color: var(--ink);
+}
+
+.ledger__rows {
+  border-top: 1px solid var(--rule);
+  font-size: 0.75rem;
+  overflow: auto;
+  padding: 0.25rem 0;
+}
+
+/* A ledger line: what went in, a leader rule, and what it became. */
+.entry {
+  align-items: baseline;
+  display: flex;
+  gap: 0.625rem;
+  padding: 0.3125rem var(--gutter);
+}
+
+.entry__from {
+  color: var(--utility);
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.entry__leader {
+  border-bottom: 1px dotted var(--rule);
+  flex: 1 1 2rem;
+  min-width: 1.5rem;
+  translate: 0 -0.2em;
+}
+
+.entry__mark {
+  color: var(--ink-muted);
+  flex: none;
+}
+
+.entry__to {
+  flex: none;
+  font-weight: 700;
+}
+
+.entry__count {
+  color: var(--ink-muted);
+  flex: none;
+  text-align: right;
+  width: 6rem;
+}
+
+/* Notices ----------------------------------------------------------------- */
+
+.notices:not(:empty) {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0 var(--gutter) 0.625rem;
+}
+
+.notice {
+  color: var(--carried);
+  font-size: 0.6875rem;
+  margin: 0;
+}
+
+.notice code {
+  background-color: var(--paper-sunken);
+  border-radius: 2px;
+  padding: 0 0.25rem;
+}
+
+@media (max-width: 52rem) {
+  .app__panes {
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr 1fr;
+  }
+
+  .entry__count {
+    display: none;
+  }
+}
+
+/*
+ * Zooming far in leaves too little height to divide between an editor, an
+ * output pane, and the ledger. Past that point the page scrolls instead, so the
+ * content stays reachable rather than being squeezed into a few lines each.
+ */
+@media (max-height: 34rem) {
+  .app {
+    height: auto;
+    min-height: 100dvh;
+  }
+
+  .app__panes {
+    min-height: 26rem;
+  }
+
+  .ledger {
+    max-height: none;
+  }
+}
+
+/*
+ * Forced colors repaint the textarea's transparent text, which would print it
+ * on top of the mirror's copy. Drop the mirror and let the textarea show its own
+ * text instead; the highlighting is decorative and the system palette wins.
+ */
+@media (forced-colors: active) {
+  .editor__mirror {
+    display: none;
+  }
+
+  .editor__input {
+    color: CanvasText;
+  }
+}

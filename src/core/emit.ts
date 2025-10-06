@@ -48,7 +48,7 @@ export function emitStylesheet(
   plan: GroupPlan,
   index: CandidateIndex,
   options: EmitOptions = {},
-): string {
+): { css: string; declarations: number } {
   const settings = { ...EMIT_DEFAULTS, ...options };
 
   const buckets: Bucket[] = [];
@@ -73,9 +73,23 @@ export function emitStylesheet(
     bucket.declarations = prepare(bucket.declarations, transform, settings.alphabetize);
   }
 
-  const nodes = [...hoisted.values(), ...toNodes(buckets, chainOrder(ds, index))];
+  // Counted here rather than from the rendered text: the `@property` blocks
+  // below carry semicolons of their own, and counting those would roughly
+  // double the figure the ledger reports.
+  const declarations = buckets.reduce((total, bucket) => total + bucket.declarations.length, 0);
 
-  return stringifyNodes(nodes, { spaced: true });
+  const rules = stringifyNodes(toNodes(buckets, chainOrder(ds, index)), { spaced: true });
+  if (hoisted.size === 0) return { css: rules, declarations };
+
+  // The `@property` blocks come last. They are Tailwind's plumbing rather than
+  // anything the reader asked for, and CSS does not require them to be declared
+  // before use -- so leading with them would bury the rules under boilerplate.
+  const support = stringifyNodes([...hoisted.values()], { spaced: true });
+  const css = [rules, '/* Custom properties the rules above rely on. */', support]
+    .filter(Boolean)
+    .join('\n\n');
+
+  return { css, declarations };
 }
 
 /**

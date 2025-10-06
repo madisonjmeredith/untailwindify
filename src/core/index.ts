@@ -7,6 +7,7 @@ import { rewrite } from './rewrite.ts';
 import { scan, type SkippedSpan } from './scan.ts';
 
 export { EMIT_DEFAULTS };
+export { DEFAULT_PREFIX } from './names.ts';
 export type { ElementPlan };
 
 export type UntailwindifyOptions = EmitOptions & {
@@ -25,7 +26,7 @@ export type UntailwindifyResult = {
   elements: ElementPlan[];
   /** Every distinct class seen in the input, for {@link referenceStylesheet}. */
   candidates: string[];
-  stats: { elements: number; rules: number; utilities: number };
+  stats: { elements: number; rules: number; utilities: number; declarations: number };
 };
 
 /**
@@ -55,7 +56,7 @@ export async function untailwindify(
     })),
   );
 
-  const stylesheet = emitStylesheet(ds, plan, index, options);
+  const { css: stylesheet, declarations } = emitStylesheet(ds, plan, index, options);
 
   return {
     markup,
@@ -71,6 +72,7 @@ export async function untailwindify(
       elements: plan.elements.length,
       rules: plan.rules.size,
       utilities: index.styles.size,
+      declarations,
     },
   };
 }
