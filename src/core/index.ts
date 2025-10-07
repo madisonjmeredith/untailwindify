@@ -1,4 +1,5 @@
 import { indexCandidates } from './attribute.ts';
+import { applyCompat, type Rename } from './compat-v3.ts';
 import { loadCompiler, loadDesignSystem, type DesignSystem } from './compile.ts';
 import { stringifyNodes } from './css.ts';
 import { emitStylesheet, EMIT_DEFAULTS, type EmitOptions } from './emit.ts';
@@ -20,6 +21,8 @@ export type UntailwindifyResult = {
   css: string;
   /** Classes passed through untouched because nothing recognized them. */
   unknown: string[];
+  /** Tailwind v3 spellings rewritten so the v4 engine could resolve them. */
+  renames: Rename[];
   /** Attributes left alone because their value is computed at runtime. */
   skipped: SkippedSpan[];
   /** Which generated class each element received, for the preview verifier. */
@@ -41,7 +44,10 @@ export async function untailwindify(
 ): Promise<UntailwindifyResult> {
   const ds = await loadDesignSystem();
 
-  const { spans, skipped } = scan(source);
+  const scanned = scan(source);
+  const { spans, renames } = applyCompat(ds, scanned.spans);
+  const skipped = scanned.skipped;
+
   const index = indexCandidates(
     ds,
     spans.flatMap((span) => span.tokens),
@@ -65,6 +71,7 @@ export async function untailwindify(
     // handled -- renamed, and pointed at by the selectors that need them. Only
     // classes nothing claimed belong in a report of what was not understood.
     unknown: [...new Set(plan.elements.flatMap((element) => element.passthrough))],
+    renames,
     skipped,
     elements: plan.elements,
     candidates: index.unique,

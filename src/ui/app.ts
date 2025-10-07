@@ -355,6 +355,18 @@ function renderNotices(
     );
   }
 
+  if (result.renames.length > 0) {
+    const pairs = result.renames
+      .map((rename) => {
+        const from = rename.absorbed ? `${rename.from} ${rename.absorbed}` : rename.from;
+        return `<code>${escapeHtml(from)}</code> as <code>${escapeHtml(rename.to)}</code>`;
+      })
+      .join(', ');
+    notices.push(
+      `Read ${count(result.renames.length, 'Tailwind v3 class', 'v3 classes')}: ${pairs}`,
+    );
+  }
+
   if (result.skipped.length > 0) {
     notices.push(
       `${count(result.skipped.length, 'class attribute is', 'class attributes are')} computed at ` +

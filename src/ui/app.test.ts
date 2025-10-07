@@ -120,6 +120,13 @@ describe('the page', () => {
     expect($('.js-notices').textContent).toContain('js-toggle');
   });
 
+  it('says when it read a class as Tailwind v3', async () => {
+    await type('<div class="bg-black bg-opacity-50"></div>');
+
+    expect($('.js-notices').textContent).toContain('v3');
+    expect($('.js-notices').textContent).toContain('bg-black/50');
+  });
+
   it('stays quiet when there is nothing to report', async () => {
     await type('<div class="flex"></div>');
 
