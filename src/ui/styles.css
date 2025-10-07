@@ -20,6 +20,7 @@
   --rule: #c9d2de;
   --rule-strong: #8b9199;
   --utility: #0a778d;
+  --balanced: #2f7a5a;
   --carried: #8a5d16;
 
   --display: 'Archivo Variable', ui-sans-serif, system-ui, sans-serif;
@@ -214,6 +215,15 @@ body {
   padding: 0.875rem;
 }
 
+/*
+ * The `hidden` attribute only sets `display: none` at user-agent weight, which
+ * any `display` declaration here outranks. Without this the inactive panels stay
+ * on screen, stacked under the active one.
+ */
+.js-panel[hidden] {
+  display: none;
+}
+
 .code--empty {
   color: var(--ink-muted);
 }
@@ -328,6 +338,88 @@ body {
 }
 
 /*
+ * The proof: the same markup rendered twice, once through Tailwind and once
+ * through the generated stylesheet. If the two panes compute the same styles,
+ * the transform is correct by definition -- which is worth more than any
+ * comparison of the two stylesheets as text.
+ */
+.panel {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-rows: minmax(8rem, 1fr) auto;
+  height: 100%;
+  padding: 0.875rem;
+}
+
+.proof {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: 1fr 1fr;
+  min-height: 0;
+}
+
+.proof__pane {
+  display: grid;
+  gap: 0.25rem;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-width: 0;
+}
+
+.proof__label {
+  color: var(--ink-muted);
+  font-size: 0.625rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.proof__frame {
+  background-color: #fff;
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  height: 100%;
+  width: 100%;
+}
+
+.proof__report {
+  font-size: 0.6875rem;
+  max-height: 12rem;
+  overflow: auto;
+}
+
+.proof__verdict {
+  margin: 0 0 0.5rem;
+}
+
+.proof__verdict--balanced {
+  color: var(--balanced);
+}
+
+.proof__verdict--carried {
+  color: var(--carried);
+}
+
+.proof__table {
+  border-collapse: collapse;
+  font-size: 0.6875rem;
+  width: 100%;
+}
+
+.proof__table th {
+  color: var(--ink-muted);
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.proof__table td,
+.proof__table th {
+  border-bottom: 1px dotted var(--rule);
+  padding: 0.1875rem 0.5rem 0.1875rem 0;
+  vertical-align: top;
+}
+
+/*
  * The ledger. Each line accounts for one collapsed utility run, and the tally
  * states what went in against what came out.
  */
@@ -364,6 +456,16 @@ body {
 
 .ledger__figure b {
   color: var(--ink);
+}
+
+.ledger__figure--balanced,
+.ledger__figure--balanced b {
+  color: var(--balanced);
+}
+
+.ledger__figure--carried,
+.ledger__figure--carried b {
+  color: var(--carried);
 }
 
 .ledger__rows {

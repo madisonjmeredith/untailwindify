@@ -64,4 +64,15 @@ describe('foldCalc', () => {
     expect(foldCalc('calc(1rem / 0)')).toBe('calc(1rem / 0)');
     expect(foldCalc('calc(0 / 0)')).toBe('calc(0 / 0)');
   });
+
+  it('leaves a division that cannot be written out exactly', () => {
+    // Tailwind's type scale is full of these: text-sm's line height is
+    // calc(1.25 / 0.875). Rounding it moves every element that inherits it.
+    expect(foldCalc('calc(1.25 / 0.875)')).toBe('calc(1.25 / 0.875)');
+    expect(foldCalc('calc(1rem / 3)')).toBe('calc(1rem / 3)');
+  });
+
+  it('still folds a value that shortens exactly', () => {
+    expect(foldCalc('calc(0.1 * 3)')).toBe('0.3');
+  });
 });

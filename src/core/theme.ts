@@ -110,11 +110,31 @@ export function foldCalc(value: string): string {
     const result = parts[2] === '*' ? a * b : a / b;
     if (!Number.isFinite(result)) return whole;
 
-    return `${round(result)}${left[2] || right[2]}`;
+    const printed = round(result);
+
+    // Only fold where the shorter form is the same number to well beyond any
+    // precision a browser could act on. Tailwind's type scale divides to
+    // non-terminating values -- text-sm's line height is calc(1.25 / 0.875) --
+    // and rounding one of those moves every element that inherits it by a
+    // fraction of a pixel. Leaving the expression costs nothing; the browser
+    // computes it exactly.
+    if (!sameNumber(Number(printed), result)) return whole;
+
+    return `${printed}${left[2] || right[2]}`;
   });
 }
 
-/** Trim floating-point noise without changing the value meaningfully. */
+/** Trim floating-point noise, e.g. the 0.30000000000000004 of 0.1 * 3. */
 function round(value: number): string {
   return String(Number(value.toFixed(6)));
+}
+
+/**
+ * Equal to within a relative 1e-12 -- far tighter than any layout can resolve,
+ * far looser than the 1e-16 wobble of binary floating point.
+ */
+function sameNumber(a: number, b: number): boolean {
+  if (a === b) return true;
+
+  return Math.abs(a - b) <= Math.max(Math.abs(a), Math.abs(b)) * 1e-12;
 }

@@ -1,16 +1,34 @@
 import {
   DEFAULT_PREFIX,
   EMIT_DEFAULTS,
+  referenceStylesheet,
   untailwindify,
   type UntailwindifyOptions,
   type UntailwindifyResult,
 } from '../core/index.ts';
 import { escapeHtml, highlightCss, highlightInput, highlightOutput } from './highlight.ts';
 import { SAMPLE } from './sample.ts';
+import { buildDocument, compareTrees, load, splitReference, type Verification } from './verify.ts';
+
+const PROOF_TEMPLATE = `
+  <div class="proof">
+    <div class="proof__pane">
+      <span class="proof__label">With Tailwind</span>
+      <iframe class="proof__frame js-frame-expected" title="Rendered with Tailwind"></iframe>
+    </div>
+    <div class="proof__pane">
+      <span class="proof__label">With the generated stylesheet</span>
+      <iframe class="proof__frame js-frame-actual" title="Rendered with the generated stylesheet"></iframe>
+    </div>
+  </div>
+  <div class="proof__report js-proof-report"></div>
+`;
 
 type Panel = {
   id: string;
   label: string;
+  /** `pre` for code, `div` for the preview's own layout. */
+  tag: 'pre' | 'div';
   /** Shown instead of the panel when there is nothing to render. */
   empty: string;
   render: (result: UntailwindifyResult) => string;
@@ -22,6 +40,7 @@ const PANELS: Panel[] = [
   {
     id: 'markup',
     label: 'Markup',
+    tag: 'pre',
     empty: 'Nothing to show yet. Paste markup on the left.',
     render: (result) => highlightOutput(result.markup),
     text: (result) => result.markup,
@@ -29,8 +48,17 @@ const PANELS: Panel[] = [
   {
     id: 'stylesheet',
     label: 'Stylesheet',
+    tag: 'pre',
     empty: 'No utility classes found, so there are no styles to write.',
     render: (result) => highlightCss(result.css),
+    text: (result) => result.css,
+  },
+  {
+    id: 'proof',
+    label: 'Proof',
+    tag: 'div',
+    empty: 'Nothing to compare yet. Paste markup on the left.',
+    render: () => PROOF_TEMPLATE,
     text: (result) => result.css,
   },
 ];
@@ -55,6 +83,7 @@ export function mount(root: HTMLElement): void {
 
   let active = PANELS[0]!;
   let latest: UntailwindifyResult | undefined;
+  let verification: Verification | undefined;
   let timer: number | undefined;
   // Guards against a slower earlier run overwriting a newer result.
   let generation = 0;
@@ -79,6 +108,43 @@ export function mount(root: HTMLElement): void {
       host.classList.toggle('code--empty', empty);
       host.innerHTML = empty ? escapeHtml(panel.empty) : panel.render(latest);
     }
+
+    // Rendering iframes is expensive, so the proof only runs when it is on
+    // screen. Its verdict still reaches the ledger once it has.
+    if (active.id === 'proof' && latest.css.trim() !== '') void prove(latest);
+  }
+
+  async function prove(result: UntailwindifyResult) {
+    const mine = generation;
+    const report = query<HTMLElement>(root, '.js-proof-report');
+
+    if (/className\s*=/.test(input.value)) {
+      report.innerHTML = `<p class="notice">JSX cannot be rendered here, so this snippet is not compared. Paste HTML to check it.</p>`;
+      return;
+    }
+
+    report.textContent = 'Comparing…';
+
+    try {
+      const reference = await referenceStylesheet(result.candidates);
+      if (mine !== generation) return;
+
+      const { base, utilities } = splitReference(reference);
+      const [expected, actual] = await Promise.all([
+        load(query(root, '.js-frame-expected'), buildDocument(base + utilities, input.value)),
+        load(query(root, '.js-frame-actual'), buildDocument(base + result.css, result.markup)),
+      ]);
+      if (mine !== generation) return;
+
+      verification = compareTrees(expected, actual);
+      renderProof(report, verification);
+      renderTally(tally, result, verification);
+    } catch (error) {
+      if (mine !== generation) return;
+      report.innerHTML = `<p class="notice">Could not compare: ${escapeHtml(
+        error instanceof Error ? error.message : String(error),
+      )}</p>`;
+    }
   }
 
   async function convert() {
@@ -89,8 +155,10 @@ export function mount(root: HTMLElement): void {
       if (mine !== generation) return;
 
       latest = result;
+      // The old verdict describes markup that no longer exists.
+      verification = undefined;
       renderPanels();
-      renderTally(tally, result);
+      renderTally(tally, result, verification);
       renderRows(rows, result);
       renderNotices(notices, result, prefix);
     } catch (error) {
@@ -186,7 +254,11 @@ export function mount(root: HTMLElement): void {
   void convert();
 }
 
-function renderTally(element: HTMLElement, result: UntailwindifyResult) {
+function renderTally(
+  element: HTMLElement,
+  result: UntailwindifyResult,
+  verification: Verification | undefined,
+) {
   const classes = result.stats.utilities + result.unknown.length;
 
   element.innerHTML = [
@@ -194,11 +266,52 @@ function renderTally(element: HTMLElement, result: UntailwindifyResult) {
     figure(classes, 'classes in'),
     figure(result.stats.rules, 'rules out'),
     figure(result.stats.declarations, 'declarations'),
+    balance(verification),
   ].join('');
 }
 
-function figure(value: number, label: string): string {
-  return `<span class="ledger__figure"><b>${value}</b> ${label}</span>`;
+/** The line that says whether the books balance. */
+function balance(verification: Verification | undefined): string {
+  if (!verification) return '';
+
+  return verification.mismatches.length === 0
+    ? figure(verification.checked, 'elements match', 'balanced')
+    : figure(verification.mismatches.length, 'differences', 'carried');
+}
+
+function figure(value: number, label: string, modifier = ''): string {
+  const suffix = modifier ? ` ledger__figure--${modifier}` : '';
+  return `<span class="ledger__figure${suffix}"><b>${value}</b> ${label}</span>`;
+}
+
+function renderProof(element: HTMLElement, verification: Verification) {
+  if (verification.mismatches.length === 0) {
+    element.innerHTML = `<p class="proof__verdict proof__verdict--balanced">Both panes compute the same styles on all ${verification.checked} elements.</p>`;
+    return;
+  }
+
+  const rows = verification.mismatches
+    .map(
+      (mismatch) => `
+      <tr>
+        <td>${escapeHtml(mismatch.path)}</td>
+        <td>${escapeHtml(mismatch.property)}</td>
+        <td>${escapeHtml(mismatch.expected)}</td>
+        <td>${escapeHtml(mismatch.actual)}</td>
+      </tr>`,
+    )
+    .join('');
+
+  element.innerHTML = `
+    <p class="proof__verdict proof__verdict--carried">${count(
+      verification.mismatches.length,
+      'property differs',
+      'properties differ',
+    )} across ${verification.checked} elements.</p>
+    <table class="proof__table">
+      <thead><tr><th>Element</th><th>Property</th><th>With Tailwind</th><th>Generated</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>`;
 }
 
 /** One line per collapsed utility run, so nothing disappears unaccounted for. */
@@ -304,14 +417,14 @@ function template(): string {
 
   const panels = PANELS.map(
     (panel, position) => `
-      <pre
-        class="code js-panel"
+      <${panel.tag}
+        class="${panel.tag === 'pre' ? 'code' : 'panel'} js-panel"
         id="panel-${panel.id}"
         role="tabpanel"
         aria-labelledby="tab-${panel.id}"
         tabindex="0"
         ${position === 0 ? '' : 'hidden'}
-      ></pre>`,
+      ></${panel.tag}>`,
   ).join('');
 
   return `
