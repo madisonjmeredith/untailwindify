@@ -1,0 +1,112 @@
+/*
+ * The proof: the same markup rendered twice, once through Tailwind and once
+ * through the generated stylesheet. If the two panes compute the same styles,
+ * the transform is correct by definition -- which is worth more than any
+ * comparison of the two stylesheets as text.
+ */
+.panel {
+  background-color: var(--surface-card);
+  border: var(--border-width) solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  display: grid;
+  gap: var(--space-4);
+  grid-template-rows: minmax(8rem, 1fr) auto;
+  min-height: 0;
+  overflow: auto;
+  padding: var(--space-4);
+}
+
+.proof {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: 1fr 1fr;
+  min-height: 0;
+}
+
+.proof__pane {
+  display: grid;
+  gap: var(--space-2);
+  grid-template-rows: auto minmax(0, 1fr);
+  min-width: 0;
+}
+
+.proof__label {
+  color: var(--text-faint);
+  font-size: var(--fs-micro);
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--ls-eyebrow);
+  text-transform: uppercase;
+}
+
+.proof__frame {
+  background-color: var(--paper);
+  border: var(--border-width) solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  height: 100%;
+  width: 100%;
+}
+
+.proof__report {
+  font-size: var(--fs-micro);
+  max-height: 12rem;
+  overflow: auto;
+}
+
+.proof__verdict {
+  align-items: center;
+  display: flex;
+  font-size: var(--fs-caption);
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.proof__verdict::before {
+  content: '';
+  flex: 0 0 auto;
+  height: 14px;
+  width: 14px;
+}
+
+.proof__verdict--balanced {
+  color: var(--meaning-balanced);
+}
+
+.proof__verdict--balanced::before {
+  --icon-glyph: url('https://api.iconify.design/lucide/circle-check.svg');
+}
+
+.proof__verdict--carried {
+  color: var(--meaning-carried);
+}
+
+.proof__verdict--carried::before {
+  --icon-glyph: url('https://api.iconify.design/lucide/triangle-alert.svg');
+}
+
+/* Dotted rows, which is what gives the table its table-of-contents legibility. */
+.proof__table {
+  border-collapse: collapse;
+  font-size: var(--fs-micro);
+  width: 100%;
+}
+
+.proof__table th {
+  color: var(--text-faint);
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--ls-label);
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.proof__table td,
+.proof__table th {
+  border-bottom: var(--border-width) dotted var(--border-default);
+  padding: var(--space-1) var(--space-3) var(--space-1) 0;
+  vertical-align: top;
+}
+
+@media (max-width: 52rem) {
+  .proof {
+    grid-template-columns: 1fr;
+  }
+}

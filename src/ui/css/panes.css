@@ -1,0 +1,231 @@
+/*
+ * A pane is a 32px head on the page background with a card beneath it. The head
+ * is bare on purpose: the card below carries the border, so the eyebrow reads as
+ * a caption for it rather than as a toolbar.
+ */
+.pane {
+  display: grid;
+  gap: var(--space-3);
+  grid-template-rows: auto minmax(0, 1fr);
+  min-height: 0;
+  min-width: 0;
+}
+
+.pane__head {
+  align-items: center;
+  display: flex;
+  gap: var(--space-3);
+  min-height: 32px;
+}
+
+.pane__label {
+  --icon-size: 12px;
+
+  align-items: center;
+  color: var(--text-faint);
+  display: flex;
+  font-size: var(--fs-micro);
+  font-weight: var(--fw-semibold);
+  gap: var(--space-2);
+  letter-spacing: var(--ls-eyebrow);
+  margin-right: auto;
+  text-transform: uppercase;
+}
+
+.pane__body {
+  display: grid;
+  min-height: 0;
+  min-width: 0;
+}
+
+.badge {
+  align-items: center;
+  border: var(--border-width) solid var(--border-subtle);
+  border-radius: var(--radius-pill);
+  color: var(--text-muted);
+  display: inline-flex;
+  font-size: var(--fs-micro);
+  height: 20px;
+  padding: 0 var(--space-2);
+  white-space: nowrap;
+}
+
+/* Segmented pills. The keyboard model is a roving tabindex, wired in app.ts. */
+.tabs {
+  background-color: var(--surface-sunken);
+  border-radius: var(--radius-pill);
+  display: flex;
+  gap: var(--space-05);
+  margin-right: auto;
+  padding: 3px;
+}
+
+.tab {
+  --icon-size: 12px;
+
+  align-items: center;
+  background-color: transparent;
+  border: 0;
+  border-radius: var(--radius-pill);
+  color: var(--text-muted);
+  cursor: pointer;
+  display: inline-flex;
+  font-family: inherit;
+  font-size: var(--fs-micro);
+  font-weight: var(--fw-semibold);
+  gap: var(--space-2);
+  height: 26px;
+  letter-spacing: var(--ls-label);
+  padding: 0 var(--space-3);
+  text-transform: uppercase;
+  transition: var(--transition-control);
+}
+
+.tab:hover {
+  background-color: var(--ink-200);
+  color: var(--text-strong);
+}
+
+.tab[aria-selected='true'] {
+  background-color: var(--surface-card);
+  box-shadow: var(--shadow-xs);
+  color: var(--text-strong);
+}
+
+.tab:focus-visible {
+  box-shadow: var(--shadow-focus);
+  outline: none;
+}
+
+.action {
+  --icon-size: 12px;
+
+  align-items: center;
+  background-color: var(--surface-card);
+  border: var(--border-width) solid var(--border-subtle);
+  border-radius: var(--radius-pill);
+  color: var(--text-muted);
+  cursor: pointer;
+  display: inline-flex;
+  font-family: inherit;
+  font-size: var(--fs-micro);
+  font-weight: var(--fw-semibold);
+  gap: var(--space-2);
+  height: var(--control-h-sm);
+  letter-spacing: var(--ls-label);
+  padding: 0 var(--space-3);
+  text-transform: uppercase;
+  transition: var(--transition-control);
+}
+
+.action:hover {
+  border-color: var(--border-default);
+  color: var(--text-strong);
+}
+
+.action:focus-visible {
+  border-color: var(--focus-ring);
+  box-shadow: var(--shadow-focus);
+  outline: none;
+}
+
+/* The copy chip confirms on its own rather than raising a toast. */
+.action--done {
+  border-color: var(--meaning-balanced);
+  color: var(--meaning-balanced);
+}
+
+.action__icon {
+  --icon-glyph: url('https://api.iconify.design/lucide/copy.svg');
+}
+
+.action--done .action__icon {
+  --icon-glyph: url('https://api.iconify.design/lucide/check.svg');
+}
+
+/*
+ * A transparent textarea sits exactly on top of a highlighted copy of its own
+ * text, which is what lets the utility classes stay colored while remaining
+ * editable. The two must agree on every metric that affects wrapping, which is
+ * why those properties are set on both together rather than separately.
+ */
+.editor {
+  background-color: var(--surface-card);
+  border: var(--border-width-strong) solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-inset-field);
+  min-height: 0;
+  overflow: hidden;
+  position: relative;
+  transition: var(--transition-control);
+}
+
+.editor:hover:not(:focus-within) {
+  border-color: var(--border-default);
+}
+
+/* The whole field lights, because the field is what you are typing into. */
+.editor:focus-within {
+  border-color: var(--focus-ring);
+  box-shadow: var(--shadow-focus);
+}
+
+.editor__mirror,
+.editor__input {
+  border: 0;
+  font-family: var(--font-code);
+  font-size: var(--fs-small);
+  height: 100%;
+  left: 0;
+  line-height: var(--lh-code);
+  margin: 0;
+  overflow: auto;
+  padding: var(--space-4) var(--space-5);
+  tab-size: 2;
+  top: 0;
+  white-space: pre-wrap;
+  width: 100%;
+  word-break: break-word;
+}
+
+.editor__mirror {
+  color: var(--code-plain);
+  pointer-events: none;
+  position: absolute;
+}
+
+.editor__input {
+  background-color: transparent;
+  caret-color: var(--ink-900);
+  color: transparent;
+  display: block;
+  position: relative;
+  resize: none;
+}
+
+.editor__input:focus {
+  outline: none;
+}
+
+/*
+ * The textarea paints above the mirror, so an opaque selection would hide the
+ * only visible copy of the text. A translucent highlight lets it show through.
+ */
+.editor__input::selection {
+  background-color: var(--blue-200);
+}
+
+/*
+ * Forced colors repaint the textarea's transparent text, which would print it
+ * on top of the mirror's copy. Drop the mirror and let the textarea show its own
+ * text instead; the highlighting is decorative and the system palette wins.
+ */
+@media (forced-colors: active) {
+  .editor__mirror {
+    display: none;
+  }
+
+  .editor__input {
+    color: CanvasText;
+  }
+}

@@ -1,0 +1,165 @@
+/*
+ * The ledger. Each line accounts for one collapsed utility run, and the tally
+ * states what went in against what came out. The dotted leaders are what give it
+ * its table-of-contents legibility.
+ */
+.ledger {
+  background-color: var(--surface-card);
+  border-top: var(--border-width) solid var(--border-subtle);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  max-height: 34vh;
+}
+
+.ledger__tally {
+  align-items: baseline;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-6);
+  padding: var(--space-3) var(--page-gutter);
+}
+
+.ledger__heading {
+  --icon-size: 12px;
+
+  align-items: center;
+  color: var(--text-faint);
+  display: flex;
+  font-size: var(--fs-micro);
+  font-weight: var(--fw-semibold);
+  gap: var(--space-2);
+  letter-spacing: var(--ls-eyebrow);
+  text-transform: uppercase;
+}
+
+.ledger__figures {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-6);
+}
+
+.ledger__figure {
+  color: var(--text-muted);
+  font-size: var(--fs-caption);
+}
+
+/* Bold the number, leave the noun plain. */
+.ledger__figure b {
+  color: var(--text-strong);
+  font-family: var(--font-display);
+  font-weight: var(--fw-bold);
+  letter-spacing: var(--ls-display);
+}
+
+.ledger__figure--balanced,
+.ledger__figure--balanced b {
+  color: var(--meaning-balanced);
+}
+
+.ledger__figure--carried,
+.ledger__figure--carried b {
+  color: var(--meaning-carried);
+}
+
+.ledger__rows {
+  border-top: var(--border-width) solid var(--border-subtle);
+  overflow: auto;
+  padding: var(--space-1) 0;
+}
+
+/* A ledger line: what went in, a leader rule, and what it became. */
+.entry {
+  align-items: baseline;
+  display: flex;
+  font-family: var(--font-code);
+  font-size: var(--fs-caption);
+  gap: var(--space-3);
+  padding: var(--space-1) var(--page-gutter);
+}
+
+.entry:hover {
+  background-color: var(--surface-accent);
+}
+
+.entry__from {
+  color: var(--meaning-utility);
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.entry__leader {
+  border-bottom: var(--border-width) dotted var(--border-default);
+  flex: 1 1 2rem;
+  min-width: 1.5rem;
+  translate: 0 -0.25em;
+}
+
+.entry__mark {
+  color: var(--text-faint);
+  flex: none;
+}
+
+.entry__to {
+  color: var(--text-strong);
+  flex: none;
+  font-weight: var(--fw-bold);
+}
+
+.entry__count {
+  color: var(--text-faint);
+  flex: none;
+  text-align: right;
+  width: 5.5rem;
+}
+
+/*
+ * A carried class is information, not a failure, which is why the band is amber
+ * rather than red. Kept out of flow entirely when there is nothing to report --
+ * `role="status"` on an empty element should stay silent.
+ */
+.notices:not(:empty) {
+  background-color: var(--amber-100);
+  border-top: var(--border-width) solid var(--amber-500);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--page-gutter);
+}
+
+.notice {
+  color: var(--meaning-carried);
+  font-size: var(--fs-micro);
+  line-height: var(--lh-body);
+}
+
+.notice::before {
+  --icon-glyph: url('https://api.iconify.design/lucide/triangle-alert.svg');
+
+  content: '';
+  display: inline-block;
+  height: 12px;
+  margin-right: var(--space-2);
+  vertical-align: -0.1em;
+  width: 12px;
+}
+
+.notice code {
+  background-color: rgb(255 255 255 / 0.6);
+  border-radius: var(--radius-xs);
+  padding: 0 var(--space-1);
+}
+
+@media (max-width: 52rem) {
+  .entry__count {
+    display: none;
+  }
+}
+
+@media (max-height: 34rem) {
+  .ledger {
+    max-height: none;
+  }
+}

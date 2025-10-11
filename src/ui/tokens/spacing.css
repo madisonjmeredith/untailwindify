@@ -1,0 +1,39 @@
+:root {
+  /* 4px base grid, with a 2px half-step for control insets. */
+  --space-0: 0px;
+  --space-05: 2px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-20: 80px;
+  --space-24: 96px;
+  --space-32: 128px;
+
+  --control-h-lg: 52px;
+  --control-h-md: 40px;
+  --control-h-sm: 32px;
+  --control-h-xl: 60px;
+  --control-pad-x-lg: 26px;
+  --control-pad-x-md: 18px;
+  --control-pad-x-sm: 12px;
+
+  --gap-inline: 8px;
+  --gap-section: 64px;
+  --gap-stack: 12px;
+  --page-gutter: 24px;
+  --page-max: 1240px;
+
+  /* Product layout. */
+  --bar-h: 60px;
+  --bp-panes: 52rem;
+  --bp-short: 34rem;
+  --ledger-max-h: 34vh;
+  --pane-head-h: 48px;
+}

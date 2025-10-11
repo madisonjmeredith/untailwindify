@@ -1,0 +1,94 @@
+/*
+ * The dark surface is the system's only third background, and it always reads as
+ * "this is code". The head names the file the panel would be saved as.
+ */
+.codeframe {
+  background-color: var(--surface-code);
+  border-radius: var(--radius-lg);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-height: 0;
+  overflow: hidden;
+}
+
+.codeframe__head {
+  --icon-size: 14px;
+
+  align-items: center;
+  border-bottom: var(--border-width) solid var(--ink-700);
+  color: var(--ink-400);
+  display: flex;
+  font-family: var(--font-code);
+  font-size: var(--fs-micro);
+  gap: var(--space-2);
+  letter-spacing: var(--ls-label);
+  padding: var(--space-3) var(--space-5);
+}
+
+.code {
+  color: var(--code-fg);
+  display: block;
+  font-family: var(--font-code);
+  font-size: var(--fs-small);
+  line-height: var(--lh-code);
+  margin: 0;
+  min-height: 0;
+  overflow: auto;
+  padding: var(--space-4) var(--space-5);
+  tab-size: 2;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.code:focus-visible {
+  outline: var(--border-width-strong) solid var(--focus-ring);
+  outline-offset: -2px;
+}
+
+.code--empty {
+  color: var(--ink-400);
+}
+
+/*
+ * The `hidden` attribute only sets `display: none` at user-agent weight, which
+ * any `display` declaration here outranks. Without these the inactive panels
+ * stay on screen, stacked under the active one.
+ */
+.js-panel[hidden],
+.codeframe[hidden] {
+  display: none;
+}
+
+/* Input, on the editor's light surface. */
+.token--utility {
+  color: var(--code-utility);
+}
+
+.token--dynamic {
+  border-bottom: 1px dashed var(--code-dynamic);
+  color: var(--code-dynamic);
+}
+
+/* Output, on the dark surface. Generated names drain to bold paper. */
+.token--generated {
+  color: var(--paper);
+  font-weight: var(--fw-bold);
+}
+
+.token--selector {
+  color: var(--code-tag);
+  font-weight: var(--fw-bold);
+}
+
+.token--property {
+  color: var(--code-prop);
+}
+
+.token--at {
+  color: var(--code-value);
+  font-weight: var(--fw-bold);
+}
+
+.token--comment {
+  color: var(--code-comment);
+}

@@ -1,0 +1,24 @@
+:root {
+  /* Interactive is a pill, a container is 18, a control is 12. */
+  --radius-none: 0px;
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 28px;
+  --radius-pill: 999px;
+
+  --border-width: 1px;
+  --border-width-strong: 2px;
+
+  /* Low-contrast and cool-neutral, never colored. Fields are inset so they read as recessed. */
+  --shadow-none: none;
+  --shadow-xs: 0 1px 2px rgb(7 9 12 / 0.06);
+  --shadow-sm: 0 2px 6px rgb(7 9 12 / 0.07);
+  --shadow-md: 0 8px 24px rgb(7 9 12 / 0.09);
+  --shadow-lg: 0 20px 48px rgb(7 9 12 / 0.12);
+  --shadow-inset-field: inset 0 1px 2px rgb(7 9 12 / 0.05);
+  --shadow-focus: 0 0 0 4px var(--focus-ring-halo);
+  --shadow-focus-carried: 0 0 0 4px var(--amber-100);
+  --shadow-focus-danger: 0 0 0 4px var(--red-100);
+}

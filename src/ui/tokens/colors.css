@@ -1,0 +1,97 @@
+:root {
+  /* Neutrals: a cool near-black ink ramp on paper. */
+  --ink-050: #f4f6f9;
+  --ink-100: #e9edf2;
+  --ink-200: #d7dde5;
+  --ink-300: #b3bdc9;
+  --ink-400: #8592a2;
+  --ink-500: #5a6675;
+  --ink-600: #39424e;
+  --ink-700: #1e242c;
+  --ink-800: #12161c;
+  --ink-900: #07090c;
+  --paper: #ffffff;
+
+  /* Primary: one accent, electric blue. */
+  --blue-050: #f2f6ff;
+  --blue-100: #e4edff;
+  --blue-200: #c2d6ff;
+  --blue-300: #7faaff;
+  --blue-400: #3d82ff;
+  --blue-500: #0a5fff;
+  --blue-600: #0044cc;
+  --blue-700: #0033a0;
+
+  /* Semantic hues. */
+  --amber-100: #fcf0d6;
+  --amber-500: #e8a317;
+  --amber-600: #a96c00;
+  --green-100: #dff5eb;
+  --green-500: #0fa36b;
+  --green-600: #0b7a50;
+  --red-100: #fce4e5;
+  --red-500: #e5484d;
+  --red-600: #c0272c;
+
+  /* Text. */
+  --text-accent: var(--blue-500);
+  --text-body: var(--ink-700);
+  --text-faint: var(--ink-400);
+  --text-inverse: var(--paper);
+  --text-link: var(--blue-600);
+  --text-muted: var(--ink-500);
+  --text-strong: var(--ink-900);
+
+  /*
+   * Two background colors per view: page behind, card on top. The ink-900 code
+   * surface is the only third, and it always reads as "this is code".
+   */
+  --surface-accent: var(--blue-050);
+  --surface-card: var(--paper);
+  --surface-code: var(--ink-900);
+  --surface-inverse: var(--ink-900);
+  --surface-page: var(--ink-050);
+  --surface-sunken: var(--ink-100);
+
+  /* Borders: 1px hairline for containers, 2px for anything you can type into. */
+  --border-accent: var(--blue-500);
+  --border-default: var(--ink-300);
+  --border-strong: var(--ink-900);
+  --border-subtle: var(--ink-200);
+
+  --action-primary: var(--blue-500);
+  --action-primary-hover: var(--blue-600);
+  --action-primary-press: var(--blue-700);
+  --focus-ring: var(--blue-500);
+  --focus-ring-halo: var(--blue-200);
+
+  --state-danger: var(--red-500);
+  --state-info: var(--blue-500);
+  --state-success: var(--green-500);
+  --state-warning: var(--amber-500);
+
+  /*
+   * The three meanings the tool needs, mapped onto the palette: utility is what
+   * is about to be removed, balanced is the books agreeing, carried is something
+   * left over. Red is reserved for destructive actions and is never used for a
+   * carried class -- a leftover is information, not a failure.
+   */
+  --meaning-balanced: var(--green-500);
+  --meaning-carried: var(--amber-600);
+  --meaning-utility: var(--blue-500);
+
+  /* Syntax tokens on the dark code surface. */
+  --code-attr: #8fe3c0;
+  --code-comment: #5a6675;
+  --code-fg: #e9edf2;
+  --code-prop: #c9b8ff;
+  --code-punc: #8592a2;
+  --code-tag: #7faaff;
+  --code-value: #f5c778;
+
+  /* The same roles on the light surface the editor uses. */
+  --code-dynamic: var(--amber-600);
+  --code-generated: var(--ink-900);
+  --code-plain: var(--ink-600);
+  --code-utility: var(--blue-500);
+}

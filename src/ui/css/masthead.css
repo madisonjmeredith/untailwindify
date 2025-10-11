@@ -1,0 +1,92 @@
+.masthead {
+  align-items: center;
+  background-color: var(--surface-card);
+  border-bottom: var(--border-width) solid var(--border-subtle);
+  display: flex;
+  gap: var(--space-5);
+  height: var(--bar-h);
+  padding: 0 var(--page-gutter);
+}
+
+/* There is no logo. The wordmark is plain type with a blue period. */
+.masthead__title {
+  color: var(--text-strong);
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: var(--fw-bold);
+  letter-spacing: var(--ls-display);
+  white-space: nowrap;
+}
+
+.masthead__stop {
+  color: var(--blue-500);
+}
+
+.masthead__note {
+  color: var(--text-muted);
+  font-size: var(--fs-caption);
+  margin-right: auto;
+}
+
+.button {
+  align-items: center;
+  background-color: var(--action-primary);
+  border: 0;
+  border-radius: var(--radius-pill);
+  color: var(--text-inverse);
+  cursor: pointer;
+  display: inline-flex;
+  font-family: var(--font-core);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-semibold);
+  gap: var(--space-2);
+  height: var(--control-h-sm);
+  letter-spacing: var(--ls-label);
+  margin-left: auto;
+  padding: 0 var(--space-1) 0 var(--control-pad-x-sm);
+  transition: var(--transition-control);
+  white-space: nowrap;
+}
+
+.button:hover:not(:disabled) {
+  background-color: var(--action-primary-hover);
+}
+
+/* A keypress, not a bounce. */
+.button:active:not(:disabled) {
+  background-color: var(--action-primary-press);
+  translate: 0 1px;
+}
+
+.button:focus-visible {
+  box-shadow: var(--shadow-focus);
+  outline: none;
+}
+
+/*
+ * Disabled while live convert is on, because the work is already happening --
+ * the label says so rather than leaving a dead control unexplained.
+ */
+.button:disabled {
+  background-color: var(--ink-300);
+  cursor: default;
+}
+
+/* The inset cap: the one translucency in the system, over the blue fill. */
+.button__cap {
+  --icon-size: 14px;
+
+  align-items: center;
+  background-color: rgb(255 255 255 / 0.22);
+  border-radius: var(--radius-pill);
+  display: inline-flex;
+  height: 24px;
+  justify-content: center;
+  width: 24px;
+}
+
+@media (max-width: 52rem) {
+  .masthead__note {
+    display: none;
+  }
+}

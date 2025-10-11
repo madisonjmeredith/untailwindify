@@ -1,0 +1,42 @@
+/*
+ * A 100dvh grid: top bar, options, the two-pane workspace, then the ledger.
+ * Panels scroll internally so the page itself does not. dvh rather than vh so a
+ * mobile URL bar does not crop it; the short-viewport rule at the end of this
+ * file releases the fixed height when there is no longer room for all four.
+ */
+.app {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  height: 100dvh;
+}
+
+.app__panes {
+  display: grid;
+  gap: var(--space-5);
+  grid-template-columns: 1fr 1fr;
+  min-height: 0;
+  padding: 0 var(--page-gutter) var(--space-5);
+}
+
+@media (max-width: 52rem) {
+  .app__panes {
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr 1fr;
+  }
+}
+
+/*
+ * Zooming far in leaves too little height to divide between an editor, an
+ * output pane, and the ledger. Past that point the page scrolls instead, so the
+ * content stays reachable rather than being squeezed into a few lines each.
+ */
+@media (max-height: 34rem) {
+  .app {
+    height: auto;
+    min-height: 100dvh;
+  }
+
+  .app__panes {
+    min-height: 26rem;
+  }
+}

@@ -1,0 +1,41 @@
+:root {
+  --font-code: var(--font-core);
+  --font-core: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-display: 'Martian Mono Variable', ui-monospace, monospace;
+
+  --fs-body: 14px;
+  --fs-body-lg: 16px;
+  --fs-caption: 12px;
+  --fs-display-1: 64px;
+  --fs-display-2: 48px;
+  --fs-h1: 36px;
+  --fs-h2: 28px;
+  --fs-h3: 22px;
+  --fs-h4: 18px;
+  --fs-micro: 11px;
+  --fs-small: 13px;
+
+  --lh-body: 1.6;
+  --lh-code: 1.65;
+  --lh-display: 1.08;
+  --lh-heading: 1.2;
+
+  --fw-bold: 700;
+  --fw-light: 300;
+  --fw-medium: 500;
+  --fw-regular: 400;
+  --fw-semibold: 600;
+
+  /* Martian Mono is very wide; negative tracking keeps display type from sprawling. */
+  --ls-body: 0em;
+  --ls-display: -0.03em;
+  --ls-eyebrow: 0.14em;
+  --ls-heading: -0.02em;
+  --ls-label: 0.06em;
+
+  --type-body: var(--fw-regular) var(--fs-body) / var(--lh-body) var(--font-core);
+  --type-display: var(--fw-bold) var(--fs-display-1) / var(--lh-display) var(--font-display);
+  --type-h1: var(--fw-bold) var(--fs-h1) / var(--lh-heading) var(--font-display);
+  --type-h3: var(--fw-semibold) var(--fs-h3) / var(--lh-heading) var(--font-core);
+  --type-label: var(--fw-semibold) var(--fs-caption) / 1.2 var(--font-core);
+}

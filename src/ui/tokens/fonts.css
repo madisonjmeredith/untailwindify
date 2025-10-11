@@ -1,0 +1,10 @@
+/*
+ * Two monospaces. Martian Mono carries the wordmark and the ledger's figures;
+ * JetBrains Mono does everything else, including the code faces -- which is why
+ * the editor and the generated stylesheet line up exactly.
+ *
+ * Both are self-hosted through fontsource rather than the Google Fonts API, so
+ * Vite fingerprints the woff2 files and the type does not wait on a third party.
+ */
+@import '@fontsource-variable/martian-mono/wght.css';
+@import '@fontsource-variable/jetbrains-mono/wght.css';

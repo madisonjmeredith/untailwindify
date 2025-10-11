@@ -1,0 +1,75 @@
+/*
+ * Lucide glyphs, delivered as CSS masks painted in `currentColor` -- so an icon
+ * always matches the text beside it and no per-icon file is needed. The glyph
+ * itself is a custom property, which keeps each modifier to one line.
+ *
+ * These are fetched from the Iconify CDN at paint time, so they are the one part
+ * of the page that needs the network.
+ *
+ * The pseudo-elements are named here rather than repeating the mask mechanism in
+ * three more files: plain CSS has no way to share a declaration block, and a
+ * pseudo-element cannot carry the class itself. Each one sets its own glyph and
+ * size in the file that owns it, so changing how glyphs are delivered is a
+ * change to this rule alone.
+ */
+.icon,
+.checkbox__box::after,
+.notice::before,
+.proof__verdict::before {
+  -webkit-mask-image: var(--icon-glyph);
+  mask-image: var(--icon-glyph);
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  background-color: currentColor;
+}
+
+.icon {
+  display: inline-block;
+  flex: 0 0 auto;
+  height: var(--icon-size, 16px);
+  width: var(--icon-size, 16px);
+}
+
+.icon--braces {
+  --icon-glyph: url('https://api.iconify.design/lucide/braces.svg');
+}
+
+.icon--check {
+  --icon-glyph: url('https://api.iconify.design/lucide/check.svg');
+}
+
+.icon--chevrons-right {
+  --icon-glyph: url('https://api.iconify.design/lucide/chevrons-right.svg');
+}
+
+.icon--circle-check {
+  --icon-glyph: url('https://api.iconify.design/lucide/circle-check.svg');
+}
+
+.icon--clipboard-paste {
+  --icon-glyph: url('https://api.iconify.design/lucide/clipboard-paste.svg');
+}
+
+.icon--code {
+  --icon-glyph: url('https://api.iconify.design/lucide/code.svg');
+}
+
+.icon--copy {
+  --icon-glyph: url('https://api.iconify.design/lucide/copy.svg');
+}
+
+.icon--receipt-text {
+  --icon-glyph: url('https://api.iconify.design/lucide/receipt-text.svg');
+}
+
+.icon--scale {
+  --icon-glyph: url('https://api.iconify.design/lucide/scale.svg');
+}
+
+.icon--triangle-alert {
+  --icon-glyph: url('https://api.iconify.design/lucide/triangle-alert.svg');
+}

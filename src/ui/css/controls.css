@@ -1,0 +1,187 @@
+.options {
+  padding: var(--space-4) var(--page-gutter);
+}
+
+/* A sunken well, so the options read as settings rather than as content. */
+.options__card {
+  align-items: flex-start;
+  background-color: var(--surface-sunken);
+  border-radius: var(--radius-lg);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+  padding: var(--space-4);
+}
+
+.options__group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.options__checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-6);
+}
+
+/* Pushes the live-convert switch to the far end of the card. */
+.options__spacer {
+  flex: 1;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.field__label,
+.options__legend {
+  color: var(--text-strong);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
+}
+
+/*
+ * An invalid prefix turns amber, not red: the tool says what it used instead
+ * rather than rejecting you, and red is reserved for destructive actions.
+ */
+.field__hint {
+  color: var(--text-muted);
+  font-size: var(--fs-micro);
+  max-width: 22ch;
+}
+
+.field__hint--carried {
+  color: var(--meaning-carried);
+}
+
+.input {
+  background-color: var(--surface-card);
+  border: var(--border-width-strong) solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-inset-field);
+  color: var(--text-strong);
+  font-family: var(--font-core);
+  font-size: var(--fs-small);
+  height: var(--control-h-sm);
+  padding: 0 var(--control-pad-x-sm);
+  transition: var(--transition-control);
+  width: 110px;
+}
+
+.input--code {
+  font-family: var(--font-code);
+}
+
+.input:hover:not(:focus) {
+  border-color: var(--border-default);
+}
+
+.input:focus {
+  border-color: var(--focus-ring);
+  box-shadow: var(--shadow-focus);
+  outline: none;
+}
+
+.input[aria-invalid='true'] {
+  border-color: var(--meaning-carried);
+}
+
+.input[aria-invalid='true']:focus {
+  box-shadow: var(--shadow-focus-carried);
+}
+
+.checkbox,
+.switch {
+  align-items: center;
+  color: var(--text-body);
+  cursor: pointer;
+  display: inline-flex;
+  font-size: var(--fs-caption);
+  gap: var(--space-2);
+  position: relative;
+  user-select: none;
+}
+
+/*
+ * The real control stays in the accessibility tree and keeps focus; the box and
+ * the track beside it are what get painted.
+ */
+.checkbox__input,
+.switch__input {
+  height: 100%;
+  left: 0;
+  margin: 0;
+  opacity: 0;
+  position: absolute;
+  top: 0;
+  width: 100%;
+}
+
+.checkbox__box {
+  background-color: var(--surface-card);
+  border: var(--border-width) solid var(--border-default);
+  border-radius: var(--radius-xs);
+  flex: 0 0 auto;
+  height: 16px;
+  transition: var(--transition-control);
+  width: 16px;
+}
+
+.checkbox:hover .checkbox__box {
+  border-color: var(--border-strong);
+}
+
+.checkbox__input:checked + .checkbox__box {
+  background-color: var(--action-primary);
+  border-color: var(--action-primary);
+}
+
+.checkbox__input:checked + .checkbox__box::after {
+  --icon-glyph: url('https://api.iconify.design/lucide/check.svg');
+
+  background-color: var(--paper);
+  content: '';
+  display: block;
+  height: 100%;
+  width: 100%;
+}
+
+.checkbox__input:focus-visible + .checkbox__box,
+.switch__input:focus-visible + .switch__track {
+  border-color: var(--focus-ring);
+  box-shadow: var(--shadow-focus);
+}
+
+.switch__track {
+  background-color: var(--ink-300);
+  border: var(--border-width) solid transparent;
+  border-radius: var(--radius-pill);
+  flex: 0 0 auto;
+  height: 20px;
+  padding: 2px;
+  transition: var(--transition-control);
+  width: 34px;
+}
+
+.switch__track::after {
+  background-color: var(--paper);
+  border-radius: var(--radius-pill);
+  content: '';
+  display: block;
+  height: 14px;
+  transition: translate var(--dur-fast) var(--ease-standard);
+  width: 14px;
+}
+
+.switch__input:checked + .switch__track {
+  background-color: var(--action-primary);
+}
+
+.switch__input:checked + .switch__track::after {
+  translate: 14px 0;
+}

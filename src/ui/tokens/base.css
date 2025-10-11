@@ -1,0 +1,52 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  -webkit-font-smoothing: antialiased;
+  background-color: var(--surface-page);
+  color: var(--text-body);
+  font: var(--type-body);
+  margin: 0;
+}
+
+h1,
+h2,
+h3,
+h4,
+p,
+figure {
+  margin: 0;
+}
+
+a {
+  color: var(--text-link);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+a:hover {
+  color: var(--blue-700);
+  text-decoration-thickness: 2px;
+}
+
+::selection {
+  background-color: var(--blue-200);
+  color: var(--ink-900);
+}
+
+/* Focus is the loudest thing on the page and is never suppressed. */
+:focus-visible {
+  outline: var(--border-width-strong) solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+code,
+kbd,
+pre,
+textarea {
+  font-family: var(--font-code);
+}
