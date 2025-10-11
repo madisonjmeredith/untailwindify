@@ -1,14 +1,19 @@
 /*
  * The dark surface is the system's only third background, and it always reads as
- * "this is code". The head names the file the panel would be saved as.
+ * "this is code". The head names the file the panel would be saved as. A light
+ * scrollbar down the side would break that surface, so it is darkened here on
+ * the frame and inherited by the scroller below: `scrollbar-color` where it is
+ * supported, `color-scheme` for the browsers that predate it.
  */
 .codeframe {
   background-color: var(--surface-code);
   border-radius: var(--radius-lg);
+  color-scheme: dark;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
   min-height: 0;
   overflow: hidden;
+  scrollbar-color: var(--ink-600) var(--surface-code);
 }
 
 .codeframe__head {
